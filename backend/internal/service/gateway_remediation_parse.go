@@ -12,3 +12,10 @@ func ParseGatewayRequestWithContext(ctx context.Context, body *RequestBodyRef, p
 	defer requestobs.StartStage(ctx, requestobs.StageJSONParse)()
 	return ParseGatewayRequest(body, protocol)
 }
+
+// ParseGatewayRequestValidatedWithContext observes parsing without revalidating
+// JSON that the caller already checked.
+func ParseGatewayRequestValidatedWithContext(ctx context.Context, body *RequestBodyRef, protocol string) (*ParsedRequest, error) {
+	defer requestobs.StartStage(ctx, requestobs.StageJSONParse)()
+	return ParseGatewayRequestValidated(body, protocol)
+}

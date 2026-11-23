@@ -111,10 +111,10 @@ func geminiMessagesUsageMap(u ClaudeUsage) map[string]any {
 // Keep the shared native/Chat collector unchanged; only Messages opts in.
 func (s *GeminiMessagesCompatService) collectMessagesSSE(body io.Reader) (map[string]any, *ClaudeUsage, error) {
 	if !s.messagesUsageReconciliationEnabled() {
-		return collectGeminiSSE(body, true)
+		return collectGeminiSSE(s.cfg, body, true)
 	}
 	a := newGeminiMessagesUsageAccumulator()
-	collected, _, _, err := collectGeminiSSEObserved(body, true, a.observe)
+	collected, _, _, err := collectGeminiSSEObserved(s.cfg, body, true, a.observe)
 	u, _ := a.usage()
 	return collected, &u, err
 }

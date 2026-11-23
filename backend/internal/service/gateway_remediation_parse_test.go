@@ -62,3 +62,22 @@ func TestGatewayStagesTextWebsocketSelectionWithoutCandidate(t *testing.T) {
 	}
 	require.Equal(t, 1, routingCalls, "selection must be observed even without a legacy HTTP selector")
 }
+
+func TestValidatedParseDecoratorPreservesResultsAndObservation(t *testing.T) {
+	for _, protocol := range []string{"chat_completions", "responses"} {
+		t.Run(protocol, func(t *testing.T) {
+			body := []byte(`{"model":"gpt-test","messages":[{"role":"user","content":"test"}]}`)
+			s := requestobs.New(time.Now())
+			ctx := context.WithValue(requestobs.WithContext(context.Background(), s), ctxkey.UpstreamRetryGuardrailsEnabled, true)
+			want, err := ParseGatewayRequest(NewRequestBodyRef(body), protocol)
+			require.NoError(t, err)
+			got, err := ParseGatewayRequestValidatedWithContext(ctx, NewRequestBodyRef(body), protocol)
+			require.NoError(t, err)
+			require.Equal(t, want, got)
+			samples := s.StageSnapshot()
+			require.Len(t, samples, 1)
+			require.Equal(t, "json_parse", samples[0].Stage)
+			require.Equal(t, 1, samples[0].Calls)
+		})
+	}
+}
