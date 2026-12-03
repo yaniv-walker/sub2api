@@ -74,7 +74,7 @@ func TestGeminiMessagesUsageReconciliationEndpoints(t *testing.T) {
 					usage = result.usage
 				} else {
 					var err error
-					usage, err = svc.handleNonStreamingResponse(c, resp, "gemini-4-argon")
+					usage, err = svc.handleNonStreamingResponse(c, resp, "gemini-4-argon", false)
 					require.NoError(t, err)
 				}
 				if enabled {

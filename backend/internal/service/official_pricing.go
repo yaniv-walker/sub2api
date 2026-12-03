@@ -217,7 +217,7 @@ func (s *OfficialPricingService) ListPage(ctx context.Context, platform, search 
 	rawByKey := map[string]string{}
 	if s.pricing != nil {
 		if spec, ok := domain.LookupPlatform(platform); ok && spec.LiteLLMProvider != "" {
-			for _, model := range s.pricing.ListModelNamesByProvider(spec.LiteLLMProvider) {
+			for _, model := range s.pricing.ListModelNamesForPlatform(spec) {
 				models[strings.ToLower(model)] = struct{}{}
 			}
 		}
